@@ -104,6 +104,37 @@ contract InceptionAuction is ERC721URIStorage, Ownable {
         emit BidPlaced(tokenId, msg.sender, msg.value);
     }
 
+    /**
+        @notice End an auction and transfer the NFT to the highest bidder
+        @param tokenId The Id of the NFT being auctioned
+     **/
+
+    function endAuction(uint256 tokenId) public {
+        Auction storage auction = auctions[tokenId];
+
+        require(auction.isActive, "Auction is not active");
+        require(block.timestamp >= auction.endTime, "Auction is still ongoing");
+
+        auction.isActive = false;
+
+        if (auction.highestBidder != address(0)) {
+            // Transfer the NFT to the highest bidder
+            _transfer(address(this), auction.highestBidder, tokenId);
+
+            // Transfer the hightest bid amount to the seller
+            auction.seller.transfer(auction.highestBid);
+
+            emit AuctionEnded(
+                tokenId,
+                auction.highestBidder,
+                auction.highestBid
+            );
+        } else {
+            // No bids received; returns the NFT to the seller
+            _transfer(address(this), auction.seller, tokenId);
+        }
+    }
+
     function withdrawRefunds() public {
         uint256 refund = pendingRefunds[msg.sender];
         require(refund > 0, "Refund withdraw failed");
