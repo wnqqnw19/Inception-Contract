@@ -111,7 +111,7 @@ contract InceptionAuction is ERC721URIStorage, Ownable {
         auction.highestBidder = payable(msg.sender);
 
         // emit BidPlaced(tokenId, msg.sender, msg.value);
-        emit HighestBidIncresment(tokenId, msg.sender.msg.value);
+        emit HighestBidIncresment(tokenId, msg.sender, msg.value);
     }
 
     /**
