@@ -103,4 +103,14 @@ contract InceptionAuction is ERC721URIStorage, Ownable {
 
         emit BidPlaced(tokenId, msg.sender, msg.value);
     }
+
+    function withdrawRefunds() public {
+        uint256 refund = pendingRefunds[msg.sender];
+        require(refund > 0, "Refund withdraw failed");
+
+        pendingRefunds[msg.sender] = 0;
+
+        (bool success, ) = msg.sender.call{value: refund}("");
+        require(success, "Refund withdraw failed");
+    }
 }
