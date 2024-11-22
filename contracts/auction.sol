@@ -6,10 +6,6 @@ import "@openzeppelin/contracts/access/Ownable.sol";
 contract InceptionAuction is ERC721URIStorage, Ownable {
     uint256 public tokenCounter;
 
-    constructor() ERC721("InceptionAuction", "MTK") Ownable(msg.sender) {
-        tokenCounter = 0;
-    }
-
     struct Auction {
         address payable seller;
         address payable highestBidder;
@@ -22,14 +18,14 @@ contract InceptionAuction is ERC721URIStorage, Ownable {
     mapping(uint256 => Auction) public auctions;
     mapping(address => uint256) public pendingRefunds;
 
-    modifier auctionItemExist(uint256 tokenId) {
-        require(_auctions[tokenId].exists, "Not Found")
-        _;
-    }
-
     event AuctionCreated(uint256 tokenId, uint256 minBid, uint256 endTime);
-    event BidPlaced(uint256 tokenId, address bidder, uint256 amount);
-    event AuctionEnded(uint256 tokenId, adress winner, uint256 amount);
+    // event BidPlaced(uint256 tokenId, address bidder, uint256 amount);
+    event HighestBidIncresment(uint256 tokenId, address bidder, uint256 amount);
+    event AuctionEnded(uint256 tokenId, address winner, uint256 amount);
+
+    constructor() ERC721("InceptionAuction", "MTK") Ownable(msg.sender) {
+        tokenCounter = 0;
+    }
 
     /**
      * @notice Mint a new NFT and set its metadata URI.
@@ -114,7 +110,8 @@ contract InceptionAuction is ERC721URIStorage, Ownable {
         auction.highestBid = msg.value;
         auction.highestBidder = payable(msg.sender);
 
-        emit BidPlaced(tokenId, msg.sender, msg.value);
+        // emit BidPlaced(tokenId, msg.sender, msg.value);
+        emit HighestBidIncresment(tokenId, msg.sender.msg.value);
     }
 
     /**
