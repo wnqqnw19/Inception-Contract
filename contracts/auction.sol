@@ -22,8 +22,21 @@ contract InceptionAuction is ERC721URIStorage, Ownable {
     mapping(uint256 => Auction) public auctions;
     mapping(address => uint256) public pendingRefunds;
 
+    modifier auctionItemExist(uint256 tokenId) {
+        require(_auctions[tokenId].exists, "Not Found")
+        _;
+    }
+
     event AuctionCreated(uint256 tokenId, uint256 minBid, uint256 endTime);
     event BidPlaced(uint256 tokenId, address bidder, uint256 amount);
+    event AuctionEnded(uint256 tokenId, adress winner, uint256 amount);
+
+    /**
+     * @notice Mint a new NFT and set its metadata URI.
+     * @param recipient The address receiving the minted NFT.
+     * @param tokenURI The URI pointing to the metadata of the NFT.
+     * @return tokenId The newly minted token's ID.
+     */
 
     function mintNFT(
         address recipient,
@@ -70,9 +83,9 @@ contract InceptionAuction is ERC721URIStorage, Ownable {
     }
 
     /**
-    @notice Place a bid on an active auction
-    @param tokenId The ID of the NFT being auctioned
-    **/
+     * @notice Place a bid on an active auction.
+     * @param tokenId The ID of the NFT being auctioned.
+     */
 
     function placeBid(uint256 tokenId) public payable {
         Auction storage auction = auctions[tokenId];
@@ -105,9 +118,9 @@ contract InceptionAuction is ERC721URIStorage, Ownable {
     }
 
     /**
-        @notice End an auction and transfer the NFT to the highest bidder
-        @param tokenId The Id of the NFT being auctioned
-     **/
+     * @notice End an auction and transfer the NFT to the highest bidder.
+     * @param tokenId The ID of the NFT being auctioned.
+     */
 
     function endAuction(uint256 tokenId) public {
         Auction storage auction = auctions[tokenId];
@@ -143,5 +156,15 @@ contract InceptionAuction is ERC721URIStorage, Ownable {
 
         (bool success, ) = msg.sender.call{value: refund}("");
         require(success, "Refund withdraw failed");
+    }
+
+    /**
+     * @notice Fetch details about an auction
+     * @param tokenId The ID of the NFT being auctioned
+     * @return Auction details
+     **/
+
+    function getAuction(uint256 tokenId) public view returns (Auction memory) {
+        return auctions[tokenId];
     }
 }
